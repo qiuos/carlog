@@ -1,0 +1,190 @@
+/* Vercel Aesthetic Design System */
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap');
+
+:root {
+  --vercel-bg: #ffffff;
+  --vercel-fg: #000000;
+  --vercel-accents-1: #fafafa;
+  --vercel-accents-2: #eaeaea;
+  --vercel-accents-3: #999999;
+  --vercel-accents-4: #888888;
+  --vercel-accents-5: #666666;
+  --vercel-accents-6: #444444;
+  --vercel-accents-7: #333333;
+  --vercel-accents-8: #111111;
+  --vercel-blue: #0070f3;
+  --vercel-cyan: #50e3c2;
+  --vercel-purple: #f81ce5;
+  --vercel-red: #ee0000;
+  --vercel-border: var(--vercel-accents-2);
+}
+
+body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  background-color: var(--vercel-bg);
+  color: var(--vercel-fg);
+  -webkit-font-smoothing: antialiased;
+  letter-spacing: -0.02em;
+}
+
+/* Base Styles */
+.bg-main { background-color: var(--vercel-bg) !important; }
+.bg-accents-1 { background-color: var(--vercel-accents-1) !important; }
+
+/* Geist Card Style */
+.v-card.border {
+  border: 1px solid var(--vercel-border) !important;
+  border-radius: 8px !important;
+  box-shadow: none !important;
+  background: white !important;
+  transition: border-color 0.15s ease;
+}
+
+.v-card--link:hover {
+  border-color: var(--vercel-fg) !important;
+}
+
+/* Geist Button Style */
+.v-btn {
+  text-transform: none !important;
+  letter-spacing: -0.01em !important;
+  font-weight: 500 !important;
+  border-radius: 6px !important;
+  box-shadow: none !important;
+}
+
+.v-btn--variant-flat.v-btn--color-primary {
+  background-color: var(--vercel-fg) !important;
+  color: var(--vercel-bg) !important;
+}
+
+.v-btn--variant-flat.v-btn--color-primary:hover {
+  background-color: #333 !important;
+}
+
+.v-btn--variant-outlined {
+  border-color: var(--vercel-border) !important;
+  color: var(--vercel-accents-5) !important;
+}
+
+.v-btn--variant-outlined:hover {
+  border-color: var(--vercel-fg) !important;
+  color: var(--vercel-fg) !important;
+  background-color: transparent !important;
+}
+
+/* Typography Overrides */
+h1, h2, h3, h4, .text-h4, .text-h5, .text-h6 {
+  letter-spacing: -0.04em !important;
+  font-weight: 700 !important;
+  color: var(--vercel-fg);
+}
+
+.text-muted {
+  color: var(--vercel-accents-5) !important;
+}
+
+/* Vercel Navigation */
+.premium-nav {
+  border-top: 1px solid var(--vercel-border) !important;
+  background: rgba(255, 255, 255, 0.8) !important;
+  backdrop-filter: saturate(180%) blur(20px) !important;
+  height: 64px !important;
+}
+
+.premium-nav .v-btn {
+  color: var(--vercel-accents-5) !important;
+}
+
+.premium-nav .v-btn--active {
+  color: var(--vercel-fg) !important;
+}
+
+/* Action Button */
+.fab-center {
+  background-color: var(--vercel-fg) !important;
+  color: var(--vercel-bg) !important;
+  border: 2px solid var(--vercel-bg) !important;
+  box-shadow: 0 0 0 1px var(--vercel-fg) !important;
+  z-index: 100 !important;
+}
+
+/* Admin Table */
+.admin-table {
+  background: transparent !important;
+}
+
+.admin-table thead th {
+  font-weight: 600 !important;
+  color: var(--vercel-accents-5) !important;
+  font-size: 12px !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.05em !important;
+  border-bottom: 1px solid var(--vercel-border) !important;
+  padding: 16px 24px !important;
+}
+
+.admin-table tbody td {
+  padding: 16px 24px !important;
+  border-bottom: 1px solid var(--vercel-border) !important;
+  font-size: 14px !important;
+}
+
+.table-row-hover:hover {
+  background-color: var(--vercel-accents-1) !important;
+}
+
+/* Inputs */
+.vercel-input .v-field__outline {
+  --v-field-border-width: 1px !important;
+  color: var(--vercel-border) !important;
+}
+
+.vercel-input .v-field--focused .v-field__outline {
+  color: var(--vercel-fg) !important;
+}
+
+/* Utils */
+.border-b { border-bottom: 1px solid var(--vercel-border) !important; }
+.border-t { border-top: 1px solid var(--vercel-border) !important; }
+.border-r { border-right: 1px solid var(--vercel-border) !important; }
+.border-l { border-left: 1px solid var(--vercel-border) !important; }
+
+.mono {
+  font-family: 'JetBrains Mono', monospace !important;
+}
+
+.uppercase { text-transform: uppercase !important; }
+.tracking-widest { letter-spacing: 0.1em !important; }
+
+/* Responsive Fixes */
+@media (max-width: 960px) {
+  .v-container {
+    padding-left: 16px !important;
+    padding-right: 16px !important;
+  }
+  
+  h1, .text-h3 {
+    font-size: 2rem !important;
+    line-height: 1.1 !important;
+  }
+  
+  .pa-8 {
+    padding: 24px !important;
+  }
+  
+  .mb-12 {
+    margin-bottom: 32px !important;
+  }
+}
+
+.mobile-safe-area {
+  padding-bottom: 80px; /* Space for bottom nav */
+}
+
+@media (min-width: 960px) {
+  .mobile-safe-area {
+    padding-bottom: 0;
+  }
+}
