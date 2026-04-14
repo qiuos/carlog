@@ -19,37 +19,68 @@
 | AI | PaddleOCR + LLM（Qwen2.5） |
 | 部署 | Docker Compose + Nginx |
 
-## 快速开始（推荐 Docker Compose）
+## 快速开始
 
-### 1. 克隆项目
+### 方式一：使用预构建镜像（推荐）
 
-```bash
-git clone <repo-url>
-cd carlog
-```
-
-### 2. 配置环境变量
+1. 创建 `docker-compose.yml` 和 `.env`：
 
 ```bash
+mkdir carlog && cd carlog
+
+cat > docker-compose.yml << 'EOF'
+services:
+  frontend:
+    image: ghcr.io/qiuos/carlog/frontend:latest
+    ports:
+      - "80:80"
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+  backend:
+    image: ghcr.io/qiuos/carlog/backend:latest
+    env_file: .env
+    volumes:
+      - ./data:/app/data
+    restart: unless-stopped
+EOF
+
+curl -o .env.example https://raw.githubusercontent.com/qiuos/carlog/main/.env.example
 cp .env.example .env
 ```
 
-编辑 `.env`，至少修改以下项：
-
-```env
-JWT_SECRET=your-random-secret-key
-ADMIN_PASSWORD=your-admin-password
-```
-
-### 3. 一键启动
+2. 修改配置并启动：
 
 ```bash
+# 编辑 .env，至少修改 JWT_SECRET 和 ADMIN_PASSWORD
+vim .env
+
+docker compose up -d
+```
+
+3. 访问 `http://localhost`，使用管理员账号登录。
+
+### 方式二：源码构建
+
+```bash
+git clone https://github.com/qiuos/carlog.git
+cd carlog
+cp .env.example .env
+# 编辑 .env
 docker compose up -d --build
 ```
 
-### 4. 访问
+## Docker 镜像
 
-打开浏览器访问 `http://localhost`，使用 `.env` 中配置的管理员账号登录（默认 `admin / admin123`）。
+镜像托管在 GitHub Container Registry，随 Git 标签自动构建：
+
+| 镜像 | 地址 |
+|------|------|
+| 前端 | `ghcr.io/qiuos/carlog/frontend:latest` |
+| 后端 | `ghcr.io/qiuos/carlog/backend:latest` |
+
+版本标签格式：`v0.0.1` -> 镜像 tag `0.0.1` / `0.0` / `latest`
 
 ## 环境变量说明
 
@@ -81,6 +112,7 @@ carlog/
 │   │   ├── models/    # 数据库模型
 │   │   └── schemas/   # Pydantic 模型
 │   └── Dockerfile
+├── .github/workflows/ # CI/CD
 ├── docker-compose.yml
 └── .env.example
 ```
@@ -89,7 +121,7 @@ carlog/
 
 ```bash
 # 启动
-docker compose up -d --build
+docker compose up -d
 
 # 查看日志
 docker compose logs -f
@@ -97,6 +129,10 @@ docker compose logs -f
 # 停止
 docker compose down
 
-# 仅重建前端
-docker compose up -d --build frontend
+# 拉取最新镜像
+docker compose pull && docker compose up -d
 ```
+
+## License
+
+MIT
