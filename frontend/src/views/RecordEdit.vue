@@ -38,7 +38,7 @@
               <div class="text-caption font-weight-bold mb-2 text-muted uppercase tracking-wider">保养类型</div>
               <v-select
                 v-model="form.maintenance_type"
-                :items="['大保养', '小保养', '维修', '其他']"
+                :items="maintenanceTypes"
                 variant="outlined"
                 density="compact"
                 class="vercel-input mono uppercase bg-white"
@@ -49,7 +49,7 @@
               <div class="text-caption font-weight-bold mb-2 text-muted uppercase tracking-wider">保养项目</div>
               <v-combobox
                 v-model="form.items"
-                :items="['机油', '机滤', '空滤', '空调滤', '刹车油', '防冻液', '火花塞', '轮胎', '刹车片', '雨刮器']"
+                :items="maintenanceItems"
                 variant="outlined"
                 density="compact"
                 class="vercel-input bg-white"
@@ -95,11 +95,14 @@
 import { ref, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { recordApi } from '../api/record'
+import { configApi } from '../api/config'
 
 const route = useRoute()
 const router = useRouter()
 const record = ref(null)
 const saving = ref(false)
+const maintenanceTypes = ref(['大保养', '小保养', '维修', '其他'])
+const maintenanceItems = ref(['机油', '机滤', '空滤', '空调滤', '刹车油', '防冻液', '火花塞', '轮胎', '刹车片', '雨刮器'])
 
 const form = ref({
   date: '',
@@ -113,6 +116,15 @@ const form = ref({
 })
 
 onMounted(async () => {
+  // Load config
+  try {
+    const [typesRes, itemsRes] = await Promise.all([
+      configApi.getMaintenanceTypes(),
+      configApi.getMaintenanceItems(),
+    ])
+    if (typesRes.data?.length) maintenanceTypes.value = typesRes.data
+    if (itemsRes.data?.length) maintenanceItems.value = itemsRes.data
+  } catch {}
   try {
     const res = await recordApi.get(Number(route.params.id))
     record.value = res.data

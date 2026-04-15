@@ -18,7 +18,7 @@
         </div>
         <div class="d-flex gap-2">
           <v-btn variant="outlined" :to="`/records/${record.id}/edit`" prepend-icon="mdi-pencil">编辑</v-btn>
-          <v-btn color="error" variant="outlined" @click="confirmDelete" icon="mdi-delete-outline" />
+          <v-btn color="error" variant="outlined" @click="confirmDelete" prepend-icon="mdi-delete-outline">删除</v-btn>
         </div>
       </header>
 
@@ -75,14 +75,16 @@
 
         <!-- Sidebar / Media Column -->
         <v-col cols="12" lg="5">
-          <v-card v-if="record.image_path" variant="flat" class="border overflow-hidden">
+          <v-card v-if="allImageUrls.length" variant="flat" class="border overflow-hidden">
             <div class="pa-6 border-b d-flex justify-space-between align-center">
-              <span class="text-caption font-weight-bold uppercase tracking-widest">电子附件</span>
+              <span class="text-caption font-weight-bold uppercase tracking-widest">电子附件（{{ allImageUrls.length }} 张）</span>
               <v-icon size="16">mdi-paperclip</v-icon>
             </div>
-            <v-img :src="imageUrl" cover max-height="600" class="bg-accents-1" />
+            <div>
+              <v-img v-for="(url, i) in allImageUrls" :key="i" :src="url" cover max-height="600" class="bg-accents-1" :class="{ 'border-t': i > 0 }" />
+            </div>
           </v-card>
-          
+
           <v-card v-else variant="flat" class="border pa-8 bg-accents-1 text-center border-dashed">
             <v-icon size="48" class="mb-4 opacity-10">mdi-image-off-outline</v-icon>
             <p class="text-caption text-muted mb-0">未上传发票图片</p>
@@ -113,10 +115,20 @@ const router = useRouter()
 const record = ref(null)
 const deleteDialog = ref(false)
 
-const imageUrl = computed(() => {
-  if (!record.value?.image_path) return ''
-  const filename = record.value.image_path.split('/').pop()
-  return `/uploads/${filename}`
+const allImageUrls = computed(() => {
+  const paths = record.value?.image_paths || []
+  if (paths.length) {
+    return paths.map(p => {
+      const filename = p.split('/').pop()
+      return `/uploads/${filename}`
+    })
+  }
+  // Fallback to single image_path
+  if (record.value?.image_path) {
+    const filename = record.value.image_path.split('/').pop()
+    return [`/uploads/${filename}`]
+  }
+  return []
 })
 
 function confirmDelete() {

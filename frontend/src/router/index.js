@@ -74,6 +74,16 @@ const routes = [
     component: () => import('../views/Settings.vue'),
   },
   {
+    path: '/config/maintenance-types',
+    name: 'MaintenanceTypes',
+    component: () => import('../views/MaintenanceTypes.vue'),
+  },
+  {
+    path: '/config/maintenance-items',
+    name: 'MaintenanceItems',
+    component: () => import('../views/MaintenanceItems.vue'),
+  },
+  {
     path: '/admin',
     name: 'Admin',
     component: () => import('../views/Admin.vue'),

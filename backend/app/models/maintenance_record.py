@@ -23,6 +23,7 @@ class MaintenanceRecord(Base):
     notes: Mapped[str | None] = mapped_column(Text)
     raw_ocr_text: Mapped[str | None] = mapped_column(Text)
     image_path: Mapped[str | None] = mapped_column(String(500))
+    image_paths: Mapped[list | None] = mapped_column(JSON)
     created_at: Mapped[datetime] = mapped_column(
         DateTime, default=lambda: datetime.now(timezone.utc)
     )

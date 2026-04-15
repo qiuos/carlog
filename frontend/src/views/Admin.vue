@@ -20,7 +20,7 @@
     <v-row>
       <v-col cols="12">
         <!-- Vercel Navigation Menu -->
-        <div class="d-flex border-b mb-10 gap-8 overflow-x-auto">
+        <div class="d-flex border-b mb-10 overflow-x-auto" style="gap: 48px">
           <button
             v-for="tab in ['users', 'config']"
             :key="tab"
@@ -143,13 +143,7 @@
 
               <v-col cols="12" lg="4">
                  <v-card variant="flat" class="border pa-8 h-100 bg-accents-1">
-                  <div class="text-caption font-weight-bold mb-6 text-dark uppercase tracking-widest border-b pb-2">分析引擎</div>
-                  <p class="text-caption text-muted mb-8 italic">
-                    使用本地 PaddleOCR 实例进行图像识别，无需外部 API 配置。
-                  </p>
-                  
-                  <v-spacer />
-                  
+                  <div class="text-caption font-weight-bold mb-6 text-dark uppercase tracking-widest border-b pb-2">操作</div>
                   <v-btn
                     block
                     color="primary"

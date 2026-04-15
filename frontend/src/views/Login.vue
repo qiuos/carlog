@@ -64,7 +64,7 @@
         </v-card>
 
         <div class="mt-12 text-center">
-          <p class="text-caption text-muted mono uppercase tracking-widest">数字化保养档案 // v1.0.4</p>
+          <p class="text-caption text-muted mono uppercase tracking-widest">数字化保养档案</p>
         </div>
       </v-container>
     </v-main>

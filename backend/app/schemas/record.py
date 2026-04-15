@@ -34,6 +34,7 @@ class RecordCreate(BaseModel):
     notes: str | None = None
     raw_ocr_text: str | None = None
     image_path: str | None = None
+    image_paths: list[str] | None = None
 
 
 class RecordUpdate(BaseModel):
@@ -60,6 +61,7 @@ class RecordResponse(BaseModel):
     notes: str | None
     raw_ocr_text: str | None
     image_path: str | None
+    image_paths: list | None
     created_at: datetime | None
     updated_at: datetime | None
 

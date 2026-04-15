@@ -26,7 +26,7 @@ router = APIRouter()
 
 @router.post("/upload")
 async def upload_record(
-    file: UploadFile = File(...),
+    files: list[UploadFile] = File(...),
     car_id: int = Form(...),
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
@@ -38,29 +38,35 @@ async def upload_record(
     if result.scalar_one_or_none() is None:
         raise HTTPException(status_code=404, detail="Car not found")
 
-    # Validate file
-    if not file.content_type or not file.content_type.startswith("image/"):
-        raise HTTPException(status_code=400, detail="File must be an image")
-
-    contents = await file.read()
-    if len(contents) > settings.MAX_UPLOAD_SIZE:
-        raise HTTPException(status_code=400, detail="File too large")
-
-    # Save file
     os.makedirs(settings.UPLOAD_DIR, exist_ok=True)
-    file_ext = os.path.splitext(file.filename or "image.jpg")[1]
-    filename = f"{uuid.uuid4().hex}{file_ext}"
-    filepath = os.path.join(settings.UPLOAD_DIR, filename)
-    with open(filepath, "wb") as f:
-        f.write(contents)
+    saved_paths = []
+    first_filepath = None
 
+    for file in files:
+        if not file.content_type or not file.content_type.startswith("image/"):
+            continue
+        contents = await file.read()
+        if len(contents) > settings.MAX_UPLOAD_SIZE:
+            continue
+        file_ext = os.path.splitext(file.filename or "image.jpg")[1]
+        filename = f"{uuid.uuid4().hex}{file_ext}"
+        filepath = os.path.join(settings.UPLOAD_DIR, filename)
+        with open(filepath, "wb") as f:
+            f.write(contents)
+        saved_paths.append(filepath)
+        if first_filepath is None:
+            first_filepath = filepath
+
+    if not saved_paths:
+        raise HTTPException(status_code=400, detail="No valid images uploaded")
+
+    # OCR on first image only
+    ocr_text = ""
     try:
-        # OCR extract
-        ocr_text = await extract_text(filepath)
+        ocr_text = await extract_text(first_filepath)
     except Exception:
-        ocr_text = ""
+        pass
 
-    # LLM parse
     parsed = None
     confidence = 0.0
     if ocr_text:
@@ -69,16 +75,14 @@ async def upload_record(
         except Exception:
             parsed = None
 
-    temp_id = uuid.uuid4().hex
-
     return {
         "code": 0,
         "data": {
-            "temp_id": temp_id,
             "ocr_text": ocr_text,
             "parsed": parsed.model_dump() if parsed else {},
             "confidence": confidence,
-            "image_path": filepath,
+            "image_path": first_filepath,
+            "image_paths": saved_paths,
         },
     }
 

@@ -28,7 +28,11 @@
         <v-list-item to="/cars" prepend-icon="mdi-car-side" title="车辆档案" class="mb-1" rounded="md" />
         <v-list-item to="/records" prepend-icon="mdi-file-document-outline" title="保养报告" class="mb-1" rounded="md" />
         <v-list-item to="/stats" prepend-icon="mdi-chart-line" title="数据分析" class="mb-1" rounded="md" />
-        
+
+        <div class="text-caption font-weight-bold text-muted mt-6 mb-2 px-4 uppercase tracking-widest" style="font-size: 10px">保养配置</div>
+        <v-list-item to="/config/maintenance-types" prepend-icon="mdi-tag-outline" title="保养类型" class="mb-1" rounded="md" />
+        <v-list-item to="/config/maintenance-items" prepend-icon="mdi-wrench-outline" title="保养项目" class="mb-1" rounded="md" />
+
         <div class="text-caption font-weight-bold text-muted mt-6 mb-2 px-4 uppercase tracking-widest" style="font-size: 10px">管理</div>
         <v-list-item to="/settings" prepend-icon="mdi-cog-outline" title="账户设置" class="mb-1" rounded="md" />
         <v-list-item v-if="user.is_admin" to="/admin" prepend-icon="mdi-shield-outline" title="系统管理" class="mb-1" rounded="md" />
@@ -82,8 +86,6 @@
         <v-icon size="20">mdi-car-side</v-icon>
         <span class="text-caption">车辆</span>
       </v-btn>
-      
-      <div class="nav-spacer"></div>
 
       <v-btn value="records" to="/records">
         <v-icon size="20">mdi-file-document-outline</v-icon>
@@ -94,18 +96,6 @@
         <span class="text-caption">设置</span>
       </v-btn>
     </v-bottom-navigation>
-
-    <!-- Mobile Action FAB (Vercel Style) -->
-    <v-btn
-      v-if="isLoggedIn"
-      icon
-      class="fab-center d-lg-none"
-      to="/records/upload"
-      size="large"
-      elevation="0"
-    >
-      <v-icon size="24">mdi-plus</v-icon>
-    </v-btn>
   </v-app>
 </template>
 

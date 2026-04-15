@@ -37,32 +37,45 @@
 
         <section class="mb-12">
           <h2 class="text-h6 font-weight-bold mb-6 uppercase tracking-widest border-b pb-4">图片采集</h2>
+
+          <!-- 已选图片预览 -->
+          <div v-if="previewUrls.length" class="d-flex flex-wrap gap-3 mb-4">
+            <div v-for="(url, i) in previewUrls" :key="i" class="position-relative">
+              <v-img :src="url" width="120" height="120" cover class="rounded border" />
+              <v-btn
+                icon="mdi-close"
+                size="x-small"
+                color="error"
+                variant="flat"
+                class="position-absolute"
+                style="top: 4px; right: 4px"
+                @click="removeImage(i)"
+              />
+            </div>
+          </div>
+
+          <!-- 上传区域 -->
           <v-card
             variant="flat"
-            class="border d-flex flex-column align-center justify-center border-dashed bg-accents-1"
-            min-height="300"
+            class="border d-flex flex-column align-center justify-center border-dashed bg-accents-1 pa-6"
+            min-height="160"
             @click="$refs.fileInput.click()"
           >
-            <template v-if="!previewUrl">
-              <v-icon size="64" color="primary" class="mb-6">mdi-camera-outline</v-icon>
-              <div class="text-center">
-                <div class="text-h6 font-weight-bold uppercase tracking-tight mb-2">点击上传发票图片</div>
-                <div class="text-caption text-muted mono">支持 JPG、PNG 等图片格式</div>
-              </div>
-            </template>
-            <v-img v-else :src="previewUrl" width="100%" height="300" cover class="rounded"></v-img>
-            
-            <input
-              type="file"
-              ref="fileInput"
-              class="d-none"
-              accept="image/*"
-              @change="onFileSelected"
-            />
+            <v-icon size="40" color="primary" class="mb-3">mdi-camera-plus-outline</v-icon>
+            <div class="text-center">
+              <div class="font-weight-bold mb-1">点击添加图片</div>
+              <div class="text-caption text-muted">支持多张，JPG、PNG 格式</div>
+            </div>
           </v-card>
-          <v-btn v-if="previewUrl" variant="text" size="small" class="mt-4 font-weight-bold mono uppercase" @click="$refs.fileInput.click()">
-            更换图片
-          </v-btn>
+
+          <input
+            type="file"
+            ref="fileInput"
+            class="d-none"
+            accept="image/*"
+            multiple
+            @change="onFileSelected"
+          />
         </section>
 
         <v-btn
@@ -70,9 +83,10 @@
           size="x-large"
           color="primary"
           variant="flat"
-          class="font-weight-bold py-8"
+          class="font-weight-bold"
+          style="min-height: 56px"
           :loading="uploading"
-          :disabled="!carId || !imageFile"
+          :disabled="!carId || !imageFiles.length"
           @click="handleUpload"
         >
           开始智能分析
@@ -110,7 +124,7 @@
               <div class="text-caption font-weight-bold mb-2 text-muted uppercase tracking-wider">保养类型</div>
               <v-select
                 v-model="form.maintenance_type"
-                :items="['大保养', '小保养', '维修', '其他']"
+                :items="maintenanceTypes"
                 variant="outlined"
                 density="compact"
                 class="vercel-input mono uppercase"
@@ -121,7 +135,7 @@
               <div class="text-caption font-weight-bold mb-2 text-muted uppercase tracking-wider">保养项目</div>
               <v-combobox
                 v-model="form.items"
-                :items="['机油', '机滤', '空滤', '空调滤', '刹车油', '防冻液', '火花塞', '轮胎', '刹车片', '雨刮器']"
+                :items="maintenanceItems"
                 variant="outlined"
                 density="compact"
                 class="vercel-input"
@@ -137,18 +151,27 @@
           </v-row>
         </v-card>
 
+        <!-- 图片预览 -->
+        <div v-if="previewUrls.length" class="mb-8">
+          <h2 class="text-h6 font-weight-bold mb-4">已上传图片（{{ previewUrls.length }} 张）</h2>
+          <div class="d-flex flex-wrap gap-3">
+            <v-img v-for="(url, i) in previewUrls" :key="i" :src="url" width="200" height="200" cover class="rounded border" />
+          </div>
+        </div>
+
         <div class="d-flex flex-column flex-sm-row gap-4">
           <v-btn
             size="x-large"
             color="primary"
             variant="flat"
-            class="font-weight-bold py-8 flex-grow-1"
+            class="font-weight-bold flex-grow-1"
+            style="min-height: 56px"
             :loading="saving"
             @click="handleSave"
           >
             保存记录
           </v-btn>
-          <v-btn variant="outlined" size="x-large" class="font-weight-bold py-8 px-10" @click="step = 1">重置</v-btn>
+          <v-btn variant="outlined" size="x-large" class="font-weight-bold" style="min-height: 56px; min-width: 120px" @click="step = 1">重置</v-btn>
         </div>
       </div>
     </div>
@@ -160,18 +183,21 @@ import { ref, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useCarStore } from '../stores/car'
 import { recordApi } from '../api/record'
+import { configApi } from '../api/config'
 
 const router = useRouter()
 const carStore = useCarStore()
 
 const step = ref(1)
 const carId = ref(null)
-const imageFile = ref(null)
-const previewUrl = ref(null)
+const imageFiles = ref([])
+const previewUrls = ref([])
 const uploading = ref(false)
 const saving = ref(false)
 const ocrText = ref('')
-const imagePath = ref('')
+const imagePaths = ref([])
+const maintenanceTypes = ref(['大保养', '小保养', '维修', '其他'])
+const maintenanceItems = ref(['机油', '机滤', '空滤', '空调滤', '刹车油', '防冻液', '火花塞', '轮胎', '刹车片', '雨刮器'])
 
 const form = ref({
   date: '',
@@ -196,27 +222,45 @@ onMounted(async () => {
   if (carStore.defaultCar) {
     carId.value = carStore.defaultCar.id
   }
+  // Load config
+  try {
+    const [typesRes, itemsRes] = await Promise.all([
+      configApi.getMaintenanceTypes(),
+      configApi.getMaintenanceItems(),
+    ])
+    if (typesRes.data?.length) maintenanceTypes.value = typesRes.data
+    if (itemsRes.data?.length) maintenanceItems.value = itemsRes.data
+  } catch {}
 })
 
 function onFileSelected(event) {
-  const file = event.target.files[0]
-  if (file) {
-    imageFile.value = file
-    previewUrl.value = URL.createObjectURL(file)
-  }
+  const files = Array.from(event.target.files || [])
+  files.forEach(file => {
+    imageFiles.value.push(file)
+    previewUrls.value.push(URL.createObjectURL(file))
+  })
+  // Reset input so same file can be re-selected
+  event.target.value = ''
+}
+
+function removeImage(index) {
+  imageFiles.value.splice(index, 1)
+  previewUrls.value.splice(index, 1)
 }
 
 async function handleUpload() {
-  if (!carId.value || !imageFile.value) return
+  if (!carId.value || !imageFiles.value.length) return
   uploading.value = true
   try {
     const formData = new FormData()
-    formData.append('file', imageFile.value)
+    imageFiles.value.forEach(file => {
+      formData.append('files', file)
+    })
     formData.append('car_id', carId.value)
     const res = await recordApi.upload(formData)
     const data = res.data.data
     ocrText.value = data.ocr_text || ''
-    imagePath.value = data.image_path || ''
+    imagePaths.value = data.image_paths || []
     if (data.parsed) {
       const p = data.parsed
       form.value = {
@@ -252,7 +296,8 @@ async function handleSave() {
       shop_type: form.value.shop_type || null,
       notes: form.value.notes || null,
       raw_ocr_text: ocrText.value || null,
-      image_path: imagePath.value || null,
+      image_path: imagePaths.value[0] || null,
+      image_paths: imagePaths.value.length ? imagePaths.value : null,
     }
     Object.keys(data).forEach(k => data[k] === null && delete data[k])
     await recordApi.create(data)

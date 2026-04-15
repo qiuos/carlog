@@ -29,6 +29,10 @@ server {
         proxy_read_timeout 120s;
     }
 
+    location /uploads/ {
+        proxy_pass http://backend:8000/uploads/;
+    }
+
     location /docs {
         proxy_pass http://backend:8000/docs;
     }
